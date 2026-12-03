@@ -3,38 +3,19 @@
 use App\Http\Controllers\LoginController;
 use Illuminate\Support\Facades\Route;
 
-// Guest routes (only accessible when logged out)
+
+// Guest routes
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.submit');
 });
 
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [LoginController::class, 'create'])->name('login');
-    Route::post('/login', [LoginController::class, 'store'])->name('login.submit');
-});
-
-// Protected routes (only accessibly when logged in)
+// Protected routes
 Route::middleware('auth')->group(function () {
-    Route::get('/', function () {
-        return redirect()->route('dashboard');
-    });
-
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
-
-    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
-});
-
-Route::middleware('auth')->group(function () {
-    Route::get('/', function () {
-        return redirect()->route('dashboard');
-    });
-
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
-
+    Route::redirect('/', '/dashboard');
+    Route::view('/dashboard', 'layouts.dashboard')->name('dashboard');
+    Route::view('/products', 'layouts.products')->name('products');
+    Route::view('/suppliers', 'layouts.suppliers')->name('suppliers');
+    
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 });

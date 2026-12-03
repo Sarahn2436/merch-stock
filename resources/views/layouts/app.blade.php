@@ -52,9 +52,12 @@
     <header class="w-full lg:max-w-4xl max-w-[335px] text-sm mb-6 mx-auto">
         <nav class="nav">
             <div class="nav-links">
-                <a href="#" class="active">{{ __("Dashboard") }}</a>
-                <a href="#" class="active">{{ __("Products") }}</a>
-                <a href="#" class="active">{{ __("Suppliers") }}</a>
+                <a href="{{ route('dashboard') }}"
+                        class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">{{ __("Dashboard") }}</a>
+                <a href="{{ route('products') }}"
+                        class="{{ request()->routeIs('products') ? 'active' : '' }}">{{ __("Products") }}</a>
+                <a href="{{ route('suppliers') }}"
+                        class="{{ request()->routeIs('suppliers') ? 'active' : '' }}">{{ __("Suppliers") }}</a>
             </div>
             <!--logout button-->
             <form method="POST" action="{{ route('logout') }}" style="display:inline;">
