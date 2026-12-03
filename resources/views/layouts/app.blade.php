@@ -1,15 +1,17 @@
 <!DOCTYPE html>
-<!-- layout for navigation so you dont have to code one on every single page -->
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ __("Merch Stock") }}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Load Tailwind CSS & JS via Laravel Vite (includes your local @font-face Lato rules) -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
     <style>
+        body {
+            font-family: "Lato", sans-serif;
+        }
         .nav {
             background-color: #333;
             overflow: hidden;
@@ -18,11 +20,9 @@
             align-items: center;
             flex-wrap: wrap;
         }
-
         .nav-links {
             display: flex;
         }
-
         .nav a {
             color: #f2f2f2;
             text-align: center;
@@ -30,47 +30,54 @@
             text-decoration: none;
             font-size: 17px;
         }
-
-        .nav a:hover {
-            background-color: #ddd;
-            color: black;
-        }
-
+        .nav a:hover,
         .nav a.active {
             background-color: #ddd;
             color: black;
         }
-
-        body {
-            font-family: "Lato", sans-serif;
+        .logout-btn {
+            background: #ddd;
+            color: black;
+            border: none;
+            padding: 6px 12px;
+            margin-right: 16px;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: inherit;
+            transition: background 0.2s ease;
+        }
+        .logout-btn:hover {
+            background: #ccc;
         }
     </style>
 </head>
+<body class="bg-[#FDFDFC] dark:bg-[#0a0a0a] text-[#1b1b1b] dark:text-[#EDEDEC] flex flex-col min-h-screen">
 
-<body class="bg-[#FDFDFC] dark:bg-[#0a0a0a] text-[#1b1b1b] flex flex-col min-h-screen">
-    <!-- navigation -->
-    <header class="w-full lg:max-w-4xl max-w-[335px] text-sm mb-6 mx-auto">
+    <!-- Navigation -->
+
+    <header class="w-full text-sm mb-6">
         <nav class="nav">
             <div class="nav-links">
-                <a href="{{ route('dashboard') }}"
-                        class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">{{ __("Dashboard") }}</a>
-                <a href="{{ route('products') }}"
-                        class="{{ request()->routeIs('products') ? 'active' : '' }}">{{ __("Products") }}</a>
-                <a href="{{ route('suppliers') }}"
-                        class="{{ request()->routeIs('suppliers') ? 'active' : '' }}">{{ __("Suppliers") }}</a>
+                <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">{{ __("Dashboard") }}</a>
+                <a href="{{ route('products') }}" class="{{ request()->routeIs('products') ? 'active' : '' }}">{{ __("Products") }}</a>
+                <a href="{{ route('suppliers') }}" class="{{ request()->routeIs('suppliers') ? 'active' : '' }}">{{ __("Suppliers") }}</a>
             </div>
-            <!--logout button-->
-            <form method="POST" action="{{ route('logout') }}" style="display:inline;">
+
+            <!-- Logout Button -->
+            <form method="POST" action="{{ route('logout') }}" class="inline">
                 @csrf
-                <button type="submit">Log out</button>
+                <button type="submit" class="logout-btn">{{ __("Log out") }}</button>
             </form>
         </nav>
     </header>
 
-    <!-- main content -->
-    <main class="flex-grow w-full lg:max-w-4xl max-w-[335px] mx-auto px-6">
+    <!-- main content-->
+    <main class="flex-grow w-full px-6">
         @yield('content')
     </main>
-</body>
 
-</html>
+
+    </body>
+    </html>
