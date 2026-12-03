@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ __("Merch Stock") }}</title>
 
-    <!-- Load Tailwind CSS & JS via Laravel Vite (includes your local @font-face Lato rules) -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
