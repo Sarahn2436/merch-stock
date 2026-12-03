@@ -9,7 +9,7 @@
     <style>
         body {
             font-family: sans-serif;
-            background-color: #f7fafc;
+            background-color: #d1d6da;
             display: flex;
             justify-content: center;
             align-items: center;
