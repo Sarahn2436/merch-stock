@@ -7,5 +7,6 @@
 @section('content')
     <div class="container">
         <p>Welcome to Suppliers page.</p>
+        <p>Shows the suppliers that can be bought from for the merch </p>
     </div>
 @endsection

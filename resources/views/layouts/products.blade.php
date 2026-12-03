@@ -6,6 +6,7 @@
 
 @section('content')
     <div class="container">
-        <p>Welcome to products page.</p>
+        <p>Welcome to Products page.</p>
+        <p>Shows the merch and the stock levels of that merch</p>
     </div>
 @endsection

@@ -7,6 +7,7 @@
 
 @section('content')
     <div class="container">
-        <p>Welcome to dashboard.</p>
+        <p>Welcome to the Dashboard page.</p>
+        <p>Shows a summary of website and graphs will be shown here</p>
     </div>
 @endsection
