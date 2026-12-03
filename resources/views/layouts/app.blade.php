@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- layout for navigation and overall page -->
+<!-- layout for navigation so you dont have to code one on every single page -->
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
@@ -48,7 +48,7 @@
 </head>
 
 <body class="bg-[#FDFDFC] dark:bg-[#0a0a0a] text-[#1b1b1b] flex flex-col min-h-screen">
-    <!-- Header/navigation -->
+    <!-- navigation -->
     <header class="w-full lg:max-w-4xl max-w-[335px] text-sm mb-6 mx-auto">
         <nav class="nav">
             <div class="nav-links">
@@ -56,13 +56,10 @@
                 <a href="#" class="active">{{ __("Products") }}</a>
                 <a href="#" class="active">{{ __("Suppliers") }}</a>
             </div>
-
-            <form action="#" method="GET" style="margin: 0; padding-right: 16px;">
+            <!--logout button-->
+            <form method="POST" action="{{ route('logout') }}" style="display:inline;">
                 @csrf
-                <button type="submit"
-                    style="background: #ddd; color: black; border: none; padding: 6px 12px; font-size: 14px; border-radius: 4px; cursor: pointer; font-weight: bold; font-family: inherit;">
-                    {{ __("Logout") }}
-                </button>
+                <button type="submit">Log out</button>
             </form>
         </nav>
     </header>
