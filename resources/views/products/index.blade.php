@@ -222,7 +222,7 @@
         </div>
     @endif
 
-    <!-- Search & Filter Form -->
+    <!-- Search & filter form -->
     <div class="card filter-card">
         <form method="GET" action="{{ route('products.index') }}" class="filter-form">
             <input type="text"
@@ -252,7 +252,7 @@
         </form>
     </div>
 
-    <!-- Products Table -->
+    <!-- Products table -->
     <div class="card">
         <div class="table-wrapper">
             <table class="products-table">
