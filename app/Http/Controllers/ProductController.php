@@ -40,13 +40,13 @@ class ProductController extends Controller
         return view('products.create', compact('categories'));
     }
 
-    public function store(StoreProductRequest $request)
-    {
-        Product::create($request->validated());
+  public function store(StoreProductRequest $request)
+{
+    Product::create($request->validated());
 
-        return redirect()->route('products.index')
-            ->with('success', 'Product created successfully.');
-    }
+    return redirect()->route('products.index')
+        ->with('success', 'Product created successfully.');
+}
 
     /**
      * Display the specified resource.
@@ -65,13 +65,13 @@ class ProductController extends Controller
     /**
      * Update the specified resource in storage.
      */
-   public function update(UpdateProductRequest $request, Product $product)
-    {
-        $product->update($request->validated());
+  public function update(UpdateProductRequest $request, Product $product)
+{
+    $product->update($request->validated());
 
-        return redirect()->route('products.index')
-            ->with('success', 'product updated successfully.');
-    }
+    return redirect()->route('products.index')
+        ->with('success', 'Product updated successfully.');
+}
 
 
     /**
