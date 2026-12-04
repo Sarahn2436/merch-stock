@@ -13,6 +13,9 @@ return new class extends Migration
     {
         Schema::create('warehouses', function (Blueprint $table) {
             $table->id();
+            $table->string('name');
+            $table->string('code')->unique(); // e.g. MAIN, NORTH, SOUTH warehose
+            $table->string('address')->nullable();
             $table->timestamps();
         });
     }

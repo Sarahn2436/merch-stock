@@ -51,10 +51,13 @@ class ProductController extends Controller
     /**
      * Display the specified resource.
      */
-        public function show(Product $product)
-    {
-        return view('products.view', compact('product'));
-    }
+public function show(Product $product)
+{
+    $product->load(['suppliers', 'warehouses']);
+    $allSuppliers = \App\Models\Supplier::orderBy('name')->get();
+
+    return view('products.view', compact('product', 'allSuppliers'));
+}
 
     public function edit(Product $product)
     {
@@ -83,6 +86,29 @@ public function destroy(Product $product)
 
     return redirect()->route('products.index')
         ->with('success', 'Product deleted successfully.');
+}
+
+public function attachSupplier(Request $request, Product $product)
+{
+    $validated = $request->validate([
+        'supplier_id' => ['required', 'exists:suppliers,id'],
+        'cost_price' => ['required', 'numeric', 'min:0'],
+        'lead_time_days' => ['required', 'integer', 'min:1'],
+    ]);
+      $product->suppliers()->syncWithoutDetaching([
+        $validated['supplier_id'] => [
+            'cost_price' => $validated['cost_price'],
+            'lead_time_days' => $validated['lead_time_days'],
+        ],
+    ]);
+    return back()->with('success', 'Supplier attached to product.');
+}
+
+public function detachSupplier(Product $product, \App\Models\Supplier $supplier)
+{
+    $product->suppliers()->detach($supplier->id);
+
+    return back()->with('success', 'Supplier removed from product.');
 }
 
 }

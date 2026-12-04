@@ -11,10 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
+        
         Schema::create('product_supplier', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('product_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('supplier_id')->constrained()->cascadeOnDelete();
+            $table->decimal('cost_price', 10, 2);
+            $table->integer('lead_time_days'); // the total time it takes from placing an order until the product is recieved or ready for delivery
             $table->timestamps();
         });
+
     }
 
     /**

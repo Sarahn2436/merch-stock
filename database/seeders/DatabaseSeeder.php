@@ -13,15 +13,41 @@ class DatabaseSeeder extends Seeder
      * Seed the application's database.
      */
     public function run(): void
-    {
+{
+    User::factory()->create([
+        'name' => 'Warehouse Staff',
+        'email' => 'warehouse@example.com',
+        'password' => Hash::make('password123'),
+    ]);
 
-    \App\Models\Product::factory(30)->create();
+    // 1. Create 3 Warehouses
+    $warehouses = collect([
+        ['name' => 'Main Hub', 'code' => 'MAIN', 'address' => 'Main address'],
+        ['name' => 'North Depot', 'code' => 'NORTH', 'address' => 'North address'],
+        ['name' => 'South Depot', 'code' => 'SOUTH', 'address' => 'South address'],
+    ])->map(fn ($data) => \App\Models\Warehouse::create($data));
 
-        User::factory()->create([
-            'name' => 'Warehouse Staff',
-            'email' => 'warehouse@example.com',
-            'password' => Hash::make('password123'),
-        ]);
+    // 2. Creates the suppliers and products
+    $suppliers = \App\Models\Supplier::factory(8)->create();
+    $products = \App\Models\Product::factory(30)->create();
+
+    foreach ($products as $product) {
+        // Attach 1 to 3 random suppliers
+        $randomSuppliers = $suppliers->random(rand(1, 3));
+        foreach ($randomSuppliers as $supplier) {
+            $product->suppliers()->attach($supplier->id, [
+                'cost_price' => round($product->unit_price * 0.55, 2),
+                'lead_time_days' => rand(3, 21),
+            ]);
+        }
+
+        // Attach stock in each warehouse
+        foreach ($warehouses as $warehouse) {
+            $product->warehouses()->attach($warehouse->id, [
+                'quantity' => rand(0, 80),
+            ]);
+        }
     }
+}
 }
 

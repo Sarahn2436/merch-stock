@@ -61,7 +61,10 @@
             <div class="nav-links">
                 <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">{{ __("Dashboard") }}</a>
                 <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'active' : '' }}">{{ __("Products") }}</a>
-                <a href="{{ route('suppliers') }}" class="{{ request()->routeIs('suppliers') ? 'active' : '' }}">{{ __("Suppliers") }}</a>
+                <a href="{{ route('suppliers.index') }}" class="{{ request()->routeIs('suppliers.*') ? 'active' : '' }}">{{ __("Suppliers") }}</a>
+                {{--<a href="{{ route('warehouse.index') }}" class="{{ request()->routeIs('warehouse.*') ? 'active' : '' }}">{{ __("Warehouse") }}</a>--}}
+
+
             </div>
 
             <!-- Logout Button -->

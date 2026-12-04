@@ -16,9 +16,22 @@ class SupplierFactory extends Factory
      * @return array<string, mixed>
      */
     public function definition(): array
-    {
-        return [
-            //
-        ];
-    }
+{
+    $companies = [
+        'Company1',
+        'Company2',
+        'Company3',
+        'Company4',
+        'Company5',
+        'Company6',
+        'Company7',
+        'Company8',
+    ];
+
+    return [
+        'name' => fake()->unique()->randomElement($companies),
+        'email' => fake()->unique()->companyEmail(),
+        'phone' => fake()->phoneNumber(),
+    ];
+}
 }

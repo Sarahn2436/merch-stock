@@ -3,6 +3,9 @@
 use App\Http\Controllers\LoginController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\WarehouseController;
+
 
 
 // Guest routes
@@ -13,10 +16,14 @@ Route::middleware('guest')->group(function () {
 
 // Protected routes
 Route::middleware('auth')->group(function () {
-    Route::resource('products', ProductController::class);
     Route::redirect('/', '/dashboard');
     Route::view('/dashboard', 'layouts.dashboard')->name('dashboard');
-    Route::view('/suppliers', 'layouts.suppliers')->name('suppliers');
+    Route::resource('products', ProductController::class);
+    Route::post('products/{product}/suppliers', [ProductController::class, 'attachSupplier'])->name('products.suppliers.attach');
+    Route::delete('products/{product}/suppliers/{supplier}', [ProductController::class, 'detachSupplier'])->name('products.suppliers.detach');
+
+    Route::resource('suppliers', SupplierController::class);
+    Route::resource('warehouses', WarehouseController::class)->only(['index', 'show']);
 
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 });
