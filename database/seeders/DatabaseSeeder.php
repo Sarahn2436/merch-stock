@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
         ['name' => 'South Depot', 'code' => 'SOUTH', 'address' => 'South address'],
     ])->map(fn ($data) => \App\Models\Warehouse::create($data));
 
-    // 2. Creates the suppliers and products
+    // Creates the suppliers and products
     $suppliers = \App\Models\Supplier::factory(8)->create();
     $products = \App\Models\Product::factory(50)->create();
 

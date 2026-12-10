@@ -51,13 +51,30 @@ class ProductController extends Controller
     /**
      * Display the specified resource.
      */
-public function show(Product $product)
-{
-    $product->load(['suppliers', 'warehouses']);
-    $allSuppliers = \App\Models\Supplier::orderBy('name')->get();
+    public function show(Request $request, Product $product)
+    {
+        $product->load(['suppliers', 'warehouses']);
 
-    return view('products.view', compact('product', 'allSuppliers'));
-}
+        $allSuppliers = \App\Models\Supplier::orderBy('name')->get();
+        $allWarehouses = \App\Models\Warehouse::orderBy('name')->get();
+        $movementTypes = \App\Enums\MovementType::standardCases();
+
+        $movements = $product->stockMovements()
+            ->with(['warehouse', 'user'])
+            ->when($request->warehouse_id, function ($query, $warehouseId) {
+                $query->where('warehouse_id', $warehouseId);
+            })
+            ->latest()
+            ->get();
+
+        return view('products.view', compact(
+            'product',
+            'allSuppliers',
+            'allWarehouses',
+            'movementTypes',
+            'movements'
+        ));
+    }
 
     public function edit(Product $product)
     {

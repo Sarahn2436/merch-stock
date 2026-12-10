@@ -6,6 +6,8 @@ use App\Enums\ProductCategory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
 
 class Product extends Model
 {
@@ -19,6 +21,19 @@ class Product extends Model
         'unit_price',
         'reorder_level',
     ];
+
+        public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class);
+    }
+
+    public function scopeLowStock(Builder $query): Builder
+    {
+        return $query->whereHas('warehouses', function (Builder $q) {
+            $q->whereColumn('product_warehouse.quantity', '<=', 'products.reorder_level');
+        });
+    }
+
 
     protected function casts(): array
     {
