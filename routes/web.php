@@ -23,7 +23,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('products/{product}/suppliers/{supplier}', [ProductController::class, 'detachSupplier'])->name('products.suppliers.detach');
 
     Route::resource('suppliers', SupplierController::class);
-    Route::resource('warehouses', WarehouseController::class)->only(['index', 'show']);
+    Route::resource('warehouse', WarehouseController::class);
 
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 });

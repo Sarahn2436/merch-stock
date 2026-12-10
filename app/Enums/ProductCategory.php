@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Enums;
-// the categories each product will fall in to
+// the set categories each product will fall in to
 enum ProductCategory: string
 {
     case Apparel = 'Apparel';

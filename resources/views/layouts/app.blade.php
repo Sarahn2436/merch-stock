@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ __("Merch Stock") }}</title>
+    <title>"Merch Stock"</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -59,10 +59,10 @@
     <header class="w-full text-sm mb-6">
         <nav class="nav">
             <div class="nav-links">
-                <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">{{ __("Dashboard") }}</a>
-                <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'active' : '' }}">{{ __("Products") }}</a>
-                <a href="{{ route('suppliers.index') }}" class="{{ request()->routeIs('suppliers.*') ? 'active' : '' }}">{{ __("Suppliers") }}</a>
-                {{--<a href="{{ route('warehouse.index') }}" class="{{ request()->routeIs('warehouse.*') ? 'active' : '' }}">{{ __("Warehouse") }}</a>--}}
+                <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard</a>
+                <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'active' : '' }}">Products</a>
+                <a href="{{ route('suppliers.index') }}" class="{{ request()->routeIs('suppliers.*') ? 'active' : '' }}">Suppliers</a>
+                <a href="{{ route('warehouse.index') }}" class="{{ request()->routeIs('warehouse.*') ? 'active' : '' }}">Warehouse</a>
 
 
             </div>
@@ -70,7 +70,7 @@
             <!-- Logout Button -->
             <form method="POST" action="{{ route('logout') }}" class="inline">
                 @csrf
-                <button type="submit" class="logout-btn">{{ __("Log out") }}</button>
+                <button type="submit" class="logout-btn">Log out</button>
             </form>
         </nav>
     </header>

@@ -8,13 +8,13 @@ class WarehouseController extends Controller
 {
     public function index()
     {
-        $warehouses = Warehouse::withCount('products')->get();
-        return view('warehouses.index', compact('warehouses'));
+        $warehouse = Warehouse::withCount('products')->get();
+        return view('layouts.warehouses.index', compact('warehouse'));
     }
 
     public function show(Warehouse $warehouse)
     {
         $warehouse->load('products');
-        return view('warehouses.show', compact('warehouse'));
+        return view('layouts.warehouses.show', compact('warehouse'));
     }
 }

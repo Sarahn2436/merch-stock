@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
         'password' => Hash::make('password123'),
     ]);
 
-    // 1. Create 3 Warehouses
+    // 1. Create 3 warehouses
     $warehouses = collect([
         ['name' => 'Main Hub', 'code' => 'MAIN', 'address' => 'Main address'],
         ['name' => 'North Depot', 'code' => 'NORTH', 'address' => 'North address'],
@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
 
     // 2. Creates the suppliers and products
     $suppliers = \App\Models\Supplier::factory(8)->create();
-    $products = \App\Models\Product::factory(30)->create();
+    $products = \App\Models\Product::factory(50)->create();
 
     foreach ($products as $product) {
         // Attach 1 to 3 random suppliers
@@ -51,3 +51,4 @@ class DatabaseSeeder extends Seeder
 }
 }
 
+// to seed database: php artisan migrate:fresh --seed
