@@ -363,7 +363,7 @@
         </div>
     @endif
 
-    <!-- 1. product details -->
+    <!-- product details -->
     <div class="card">
         <div class="detail-group">
             <span class="detail-label">SKU</span>
@@ -393,7 +393,7 @@
         </div>
     </div>
 
-    <!-- 2. Stock by wrehouse -->
+    <!-- Stock by wrehouse -->
     <div class="card">
         <h3 class="card-title">Stock by Warehouse</h3>
         <div class="table-wrapper">
@@ -425,7 +425,261 @@
                         </tr>
                     @endforelse
                 </tbody>
-                @if ($product->warehouses->isNotEmpty())
+                 @if ($product->warehouses->isNotEmpty())
                     <tfoot>
+                        <tr>
+                            <td colspan="2">Total Stock Across All Warehouses</td>
+                            <td class="text-right">{{ $product->warehouses->sum('pivot.quantity') }} units</td>
+                        </tr>
+                    </tfoot>
                 @endif
+            </table>
+        </div>
+    </div>
+
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+
+        <!-- Record stock ,ovement -->
+        <div class="card" style="margin-bottom: 0;">
+            <h3 class="card-title">Record Stock Movement</h3>
+            <form method="POST" action="{{ route('products.movements.store', $product) }}">
+                @csrf
+
+                <div style="margin-bottom: 1rem;">
+                    <label for="warehouse_id" class="attach-label" style="display: block; margin-bottom: 0.35rem;">Warehouse</label>
+                    <select id="warehouse_id" name="warehouse_id" class="form-select" style="width: 100%;">
+                        <option value="">Select warehouse...</option>
+                        @foreach ($allWarehouses as $warehouse)
+                            <option value="{{ $warehouse->id }}" @selected(old('warehouse_id') == $warehouse->id)>
+                                {{ $warehouse->name }} ({{ $warehouse->code }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 1rem;">
+                    <label for="type" class="attach-label" style="display: block; margin-bottom: 0.35rem;">Movement Type</label>
+                    <select id="type" name="type" class="form-select" style="width: 100%;">
+                        <option value="">Select type...</option>
+                        @foreach ($movementTypes as $movementType)
+                            <option value="{{ $movementType->value }}" @selected(old('type') === $movementType->value)>
+                                {{ $movementType->value }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 1rem;">
+                    <label for="quantity" class="attach-label" style="display: block; margin-bottom: 0.35rem;">Quantity (negative only for downward Adjustment)</label>
+                    <input type="number" id="quantity" name="quantity" value="{{ old('quantity') }}" placeholder="e.g. 10" class="form-input" style="width: 100%; box-sizing: border-box;">
+                </div>
+
+                <div style="margin-bottom: 1.25rem;">
+                    <label for="note" class="attach-label" style="display: block; margin-bottom: 0.35rem;">Note (Optional)</label>
+                    <input type="text" id="note" name="note" value="{{ old('note') }}" placeholder="e.g. Supplier delivery #104" class="form-input" style="width: 100%; box-sizing: border-box;">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Record Movement</button>
+            </form>
+        </div>
+
+        <!-- Transfer between warehouses -->
+        <div class="card" style="margin-bottom: 0;">
+            <h3 class="card-title">Transfer Between Warehouses</h3>
+            <form method="POST" action="{{ route('products.transfers.store', $product) }}">
+                @csrf
+
+                <div style="margin-bottom: 1rem;">
+                    <label for="from_warehouse_id" class="attach-label" style="display: block; margin-bottom: 0.35rem;">From Warehouse</label>
+                    <select id="from_warehouse_id" name="from_warehouse_id" class="form-select" style="width: 100%;">
+                        <option value="">Select source warehouse...</option>
+                        @foreach ($allWarehouses as $warehouse)
+                            <option value="{{ $warehouse->id }}" @selected(old('from_warehouse_id') == $warehouse->id)>
+                                {{ $warehouse->name }} ({{ $warehouse->code }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 1rem;">
+                    <label for="to_warehouse_id" class="attach-label" style="display: block; margin-bottom: 0.35rem;">To Warehouse</label>
+                    <select id="to_warehouse_id" name="to_warehouse_id" class="form-select" style="width: 100%;">
+                        <option value="">Select destination warehouse...</option>
+                        @foreach ($allWarehouses as $warehouse)
+                            <option value="{{ $warehouse->id }}" @selected(old('to_warehouse_id') == $warehouse->id)>
+                                {{ $warehouse->name }} ({{ $warehouse->code }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 1rem;">
+                    <label for="transfer_quantity" class="attach-label" style="display: block; margin-bottom: 0.35rem;">Quantity to Transfer</label>
+                    <input type="number" min="1" id="transfer_quantity" name="quantity" value="{{ old('quantity') }}" placeholder="e.g. 5" class="form-input" style="width: 100%; box-sizing: border-box;">
+                </div>
+
+                <div style="margin-bottom: 1.25rem;">
+                    <label for="transfer_note" class="attach-label" style="display: block; margin-bottom: 0.35rem;">Note (Optional)</label>
+                    <input type="text" id="transfer_note" name="note" value="{{ old('note') }}" placeholder="e.g. Restocking North Depot" class="form-input" style="width: 100%; box-sizing: border-box;">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Transfer Stock</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Stock movement history -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+            <h3 class="card-title" style="margin-bottom: 0;">Stock Movement History</h3>
+
+            <form method="GET" action="{{ route('products.show', $product) }}">
+                <select name="warehouse_id" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Warehouses</option>
+                    @foreach ($allWarehouses as $warehouse)
+                        <option value="{{ $warehouse->id }}" @selected(request('warehouse_id') == $warehouse->id)>
+                            {{ $warehouse->name }} ({{ $warehouse->code }})
+                        </option>
+                    @endforeach
+                </select>
+            </form>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Warehouse</th>
+                        <th>Type</th>
+                        <th class="text-right">Qty</th>
+                        <th>Recorded By</th>
+                        <th>Note</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($movements as $movement)
+                        <tr>
+                            <td>{{ $movement->created_at->format('d M Y, H:i') }}</td>
+                            <td>
+                                <span class="code-badge">{{ $movement->warehouse->code }}</span>
+                                {{ $movement->warehouse->name }}
+                            </td>
+                            <td>
+                                <span class="badge">{{ $movement->type->value }}</span>
+                            </td>
+                            <td class="text-right" style="font-weight: 700; color: {{ $movement->quantity > 0 ? '#065f46' : '#dc2626' }};">
+                                {{ $movement->quantity > 0 ? '+' . $movement->quantity : $movement->quantity }}
+                            </td>
+                            <td>{{ $movement->user->name }}</td>
+                            <td>{{ $movement->note ?: '—' }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="empty-state">No stock movements recorded yet.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+     <!-- Suppliers -->
+    <div class="card">
+        <h3 class="card-title">Suppliers</h3>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Supplier</th>
+                        <th class="text-right">Cost Price</th>
+                        <th class="text-right">Lead Time</th>
+                        <th class="text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($product->suppliers as $supplier)
+                        <tr>
+                            <td>
+                                <a href="{{ route('suppliers.show', $supplier) }}" class="text-link">
+                                    {{ $supplier->name }}
+                                </a>
+                            </td>
+                            <td class="text-right">£{{ number_format($supplier->pivot->cost_price, 2) }}</td>
+                            <td class="text-right">{{ $supplier->pivot->lead_time_days }} days</td>
+                            <td class="text-right">
+                                <form action="{{ route('products.suppliers.detach', [$product, $supplier]) }}"
+                                      method="POST"
+                                      onsubmit="return confirm('Remove this supplier from the product?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="link-delete">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="empty-state">No suppliers attached to this product yet.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <form method="POST" action="{{ route('products.suppliers.attach', $product) }}" class="attach-form">
+            @csrf
+            <div class="attach-field grow">
+                <label for="supplier_id" class="attach-label">Supplier</label>
+                <select id="supplier_id" name="supplier_id" class="form-select">
+                    <option value="">Choose supplier...</option>
+                    @foreach ($allSuppliers as $supplier)
+                        <option value="{{ $supplier->id }}" @selected(old('supplier_id') == $supplier->id)>
+                            {{ $supplier->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="attach-field">
+                <label for="cost_price" class="attach-label">Cost Price (£)</label>
+                <input type="number"
+                       step="0.01"
+                       id="cost_price"
+                       name="cost_price"
+                       value="{{ old('cost_price') }}"
+                       placeholder="0.00"
+                       class="form-input"
+                       style="width: 120px;">
+            </div>
+
+            <div class="attach-field">
+                <label for="lead_time_days" class="attach-label">Lead Time (Days)</label>
+                <input type="number"
+                       id="lead_time_days"
+                       name="lead_time_days"
+                       value="{{ old('lead_time_days') }}"
+                       placeholder="7"
+                       class="form-input"
+                       style="width: 120px;">
+            </div>
+
+            <button type="submit" class="btn btn-primary">Attach Supplier</button>
+        </form>
+    </div>
+
+    <div class="footer-actions">
+        <a href="{{ route('products.index') }}" class="back-link">
+            &larr; Back to Products
+        </a>
+
+        <form action="{{ route('products.destroy', $product) }}"
+              method="POST"
+              onsubmit="return confirm('Delete this product?')">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn-danger">Delete Product</button>
+        </form>
+    </div>
+
+</div>
 @endsection
