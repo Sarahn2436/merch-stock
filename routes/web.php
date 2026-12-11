@@ -6,6 +6,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\StockMovementController;
+use App\Http\Controllers\DashboardController;
 
 
 // Guest routes
@@ -17,7 +18,7 @@ Route::middleware('guest')->group(function () {
 // Protected routes
 Route::middleware('auth')->group(function () {
     Route::redirect('/', '/dashboard');
-    Route::view('/dashboard', 'layouts.dashboard')->name('dashboard');
+    route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('products', ProductController::class);
     Route::post('products/{product}/suppliers', [ProductController::class, 'attachSupplier'])->name('products.suppliers.attach');
     Route::delete('products/{product}/suppliers/{supplier}', [ProductController::class, 'detachSupplier'])->name('products.suppliers.detach');
