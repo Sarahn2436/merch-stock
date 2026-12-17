@@ -328,7 +328,7 @@
         <canvas id="myChart" style="width:100%; max-height:320px;"></canvas>
     </div>
 
-    <script src="https://cloudflare.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             new Chart("myChart", {
@@ -341,6 +341,7 @@
                         borderColor: "#1b1b1b",
                         borderWidth: 2,
                         pointBackgroundColor: "#1b1b1b",
+                        cubicInterpolationMode: 'monotone',
                         data: @json($chartData)
                     }]
                 },
