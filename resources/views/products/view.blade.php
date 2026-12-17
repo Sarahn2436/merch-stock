@@ -438,6 +438,7 @@
     </div>
 
 
+
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
 
         <!-- Record stock ,ovement -->
@@ -529,21 +530,28 @@
         </div>
     </div>
 
-    <!-- Stock movement history -->
+ <!-- 4. Stock Movement History -->
     <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
             <h3 class="card-title" style="margin-bottom: 0;">Stock Movement History</h3>
 
-            <form method="GET" action="{{ route('products.show', $product) }}">
-                <select name="warehouse_id" class="form-select" onchange="this.form.submit()">
-                    <option value="">All Warehouses</option>
-                    @foreach ($allWarehouses as $warehouse)
-                        <option value="{{ $warehouse->id }}" @selected(request('warehouse_id') == $warehouse->id)>
-                            {{ $warehouse->name }} ({{ $warehouse->code }})
-                        </option>
-                    @endforeach
-                </select>
-            </form>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <form method="GET" action="{{ route('products.show', $product) }}">
+                    <select name="warehouse_id" class="form-select" onchange="this.form.submit()">
+                        <option value="">All Warehouses</option>
+                        @foreach ($allWarehouses as $warehouse)
+                            <option value="{{ $warehouse->id }}" @selected(request('warehouse_id') == $warehouse->id)>
+                                {{ $warehouse->name }} ({{ $warehouse->code }})
+                            </option>
+                        @endforeach
+                    </select>
+                </form>
+
+                <a href="{{ route('products.movements.export', ['product' => $product, 'warehouse_id' => request('warehouse_id')]) }}"
+                   class="btn btn-primary">
+                    Export CSV
+                </a>
+            </div>
         </div>
 
         <div class="table-wrapper">

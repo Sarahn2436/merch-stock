@@ -137,5 +137,35 @@ class StockMovementController extends Controller
 
         return back()->with('success', 'Stock transferred successfully.');
     }
+
+    public function exportCsv(Request $request, Product $product)
+{
+    $movements = $product->stockMovements()
+        ->with(['warehouse', 'user'])
+        ->when($request->warehouse_id, fn ($q, $id) => $q->where('warehouse_id', $id))
+        ->latest()
+        ->get();
+
+    $filename = "{$product->sku}-movements.csv";
+
+    return response()->streamDownload(function () use ($movements) {
+        $handle = fopen('php://output', 'w');
+        fputcsv($handle, ['Date', 'Warehouse', 'Code', 'Type', 'Quantity', 'Recorded By', 'Note']);
+
+        foreach ($movements as $m) {
+            fputcsv($handle, [
+                $m->created_at->format('Y-m-d H:i:s'),
+                $m->warehouse->name,
+                $m->warehouse->code,
+                $m->type->value,
+                $m->quantity,
+                $m->user->name,
+                $m->note ?? '',
+            ]);
+        }
+
+        fclose($handle);
+    }, $filename, ['Content-Type' => 'text/csv']);
+}
 }
 

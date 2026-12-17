@@ -210,7 +210,7 @@
 <div class="products-container">
 
     <div class="page-header">
-        <h2>{{ __('Products') }}</h2>
+        <h2>Products</h2>
         <a href="{{ route('products.create') }}" class="btn btn-primary">
             + Add Product
         </a>

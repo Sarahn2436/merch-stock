@@ -200,48 +200,86 @@
         @endforeach
     </div>
 
-    <!-- Low-Stock Products -->
+  <!-- Low-stock products dropdown -->
     <div class="card">
-        <h3 class="card-title">Low-Stock Alerts ({{ $lowStockProducts->count() }})</h3>
-        <div class="table-wrapper">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>SKU</th>
-                        <th>Product</th>
-                        <th class="text-right">Reorder Level</th>
-                        <th>Low In Warehouse(s)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($lowStockProducts as $product)
+        <details open class="low-stock-dropdown">
+            <summary style="cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="margin: 0;">
+                    Low-Stock Alerts ({{ $lowStockProducts->count() }})
+                </h3>
+                <span style="font-size: 0.85rem; font-weight: 600; color: #4b5563;">
+                    Click to collapse/expand &#9662;
+                </span>
+            </summary>
+
+            <div class="table-wrapper" style="margin-top: 1rem;">
+                <table class="data-table">
+                    <thead>
                         <tr>
-                            <td class="sku-cell">{{ $product->sku }}</td>
-                            <td>
-                                <a href="{{ route('products.show', $product) }}" class="text-link">
-                                    {{ $product->name }}
-                                </a>
-                            </td>
-                            <td class="text-right">{{ $product->reorder_level }}</td>
-                            <td>
-                                @foreach ($product->warehouses as $warehouse)
-                                    <span class="badge badge-low">
-                                        {{ $warehouse->name }}: {{ $warehouse->pivot->quantity }} left
-                                    </span>
-                                @endforeach
-                            </td>
+                            <th>SKU</th>
+                            <th>Product</th>
+                            <th class="text-right">Reorder Level</th>
+                            <th>Low In Warehouse(s)</th>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="4" class="empty-state">All products are above their reorder levels.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                        @forelse ($lowStockProducts as $product)
+                            <tr class="{{ $loop->iteration > 5 ? 'extra-low-stock-row' : '' }}"
+                                style="{{ $loop->iteration > 5 ? 'display: none;' : '' }}">
+                                <td class="sku-cell">{{ $product->sku }}</td>
+                                <td>
+                                    <a href="{{ route('products.show', $product) }}" class="text-link">
+                                        {{ $product->name }}
+                                    </a>
+                                </td>
+                                <td class="text-right">{{ $product->reorder_level }}</td>
+                                <td>
+                                    @foreach ($product->warehouses as $warehouse)
+                                        <span class="badge badge-low">
+                                            {{ $warehouse->name }}: {{ $warehouse->pivot->quantity }} left
+                                        </span>
+                                    @endforeach
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="empty-state">All products are above their reorder levels.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if ($lowStockProducts->count() > 5)
+                <div style="margin-top: 1rem; text-align: center;">
+                    <button type="button"
+                            id="toggle-low-stock-btn"
+                            onclick="toggleLowStockRows()"
+                            style="background: #f3f4f6; border: 1px solid #d1d5db; padding: 0.45rem 1rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; color: #1b1b1b; cursor: pointer;">
+                        Show all {{ $lowStockProducts->count() }} alerts
+                    </button>
+                </div>
+
+                <script>
+                    function toggleLowStockRows() {
+                        const rows = document.querySelectorAll('.extra-low-stock-row');
+                        const btn = document.getElementById('toggle-low-stock-btn');
+                        const isHidden = rows[0].style.display === 'none';
+
+                        rows.forEach(row => {
+                            row.style.display = isHidden ? 'table-row' : 'none';
+                        });
+
+                        btn.textContent = isHidden
+                            ? 'Show first 5 only'
+                            : 'Show all {{ $lowStockProducts->count() }} alerts';
+                    }
+                </script>
+            @endif
+        </details>
     </div>
 
-    <!-- 10 Latest Stock Movements -->
+    <!-- 10 Latest stock movements -->
     <div class="card">
         <h3 class="card-title">10 Latest Stock Movements</h3>
         <div class="table-wrapper">
@@ -281,6 +319,47 @@
             </table>
         </div>
     </div>
+
+
+
+    <!-- total stock value pver time Chart -->
+    <div class="card">
+        <h3 class="card-title">Total Stock Value (Last 7 Days)</h3>
+        <canvas id="myChart" style="width:100%; max-height:320px;"></canvas>
+    </div>
+
+    <script src="https://cloudflare.com"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            new Chart("myChart", {
+                type: "line",
+                data: {
+                    labels: @json($chartLabels),
+                    datasets: [{
+                        label: "Total Stock Value (£)",
+                        backgroundColor: "rgba(27, 27, 27, 0.08)",
+                        borderColor: "#1b1b1b",
+                        borderWidth: 2,
+                        pointBackgroundColor: "#1b1b1b",
+                        data: @json($chartData)
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                beginAtZero: false,
+                                callback: function (value) {
+                                    return '£' + value.toLocaleString();
+                                }
+                            }
+                        }]
+                    }
+                }
+            });
+        });
+    </script>
 
 </div>
 @endsection

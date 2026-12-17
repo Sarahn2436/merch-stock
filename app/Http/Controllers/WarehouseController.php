@@ -17,4 +17,18 @@ class WarehouseController extends Controller
         $warehouse->load('products');
         return view('layouts.warehouses.show', compact('warehouse'));
     }
+
+    public function destroy(Warehouse $warehouse)
+{
+    $totalStock = $warehouse->products()->sum('product_warehouse.quantity');
+
+    if ($totalStock > 0) {
+        return back()->with('error', "Cannot delete {$warehouse->name} because it still holds {$totalStock} units of stock.");
+    }
+
+    $warehouse->delete();
+
+    return redirect()->route('warehouse.index')
+        ->with('success', 'Warehouse deleted successfully.');
+}
 }

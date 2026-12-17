@@ -28,6 +28,9 @@ Route::middleware('auth')->group(function () {
         ->name('products.movements.store');
     Route::post('products/{product}/transfers', [StockMovementController::class, 'transfer'])
         ->name('products.transfers.store');
+    route::get('/reports/reorder', [DashboardController::class, 'reorderReport'])->name('reports.reorder');
+    Route::get('products/{product}/movements/export', [StockMovementController::class, 'exportCsv'])
+    ->name('products.movements.export');
 
 
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');

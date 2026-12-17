@@ -63,8 +63,7 @@
                 <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'active' : '' }}">Products</a>
                 <a href="{{ route('suppliers.index') }}" class="{{ request()->routeIs('suppliers.*') ? 'active' : '' }}">Suppliers</a>
                 <a href="{{ route('warehouse.index') }}" class="{{ request()->routeIs('warehouse.*') ? 'active' : '' }}">Warehouse</a>
-
-
+                <a href="{{ route('reports.reorder') }}" class="{{ request()->routeIs('reports.*') ? 'active' : '' }}">Reports</a>
             </div>
 
             <!-- Logout Button -->
